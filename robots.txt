@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://therealthoreg.github.io/openssl-csr-command-generator/sitemap.xml

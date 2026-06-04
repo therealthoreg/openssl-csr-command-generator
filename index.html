@@ -1,9 +1,43 @@
 <!doctype html>
-<html lang="de">
+<html lang="en-US">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OpenSSL CSR Command Generator</title>
+  <title>OpenSSL CSR Command Generator | Build CSR + SAN in Seconds</title>
+  <meta name="description" content="Build an OpenSSL CSR command with private key and Subject Alternative Name (SAN) in seconds. Free browser tool, no server upload." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="canonical" href="https://therealthoreg.github.io/openssl-csr-command-generator/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="OpenSSL CSR Command Generator" />
+  <meta property="og:title" content="OpenSSL CSR Command Generator" />
+  <meta property="og:description" content="Build an OpenSSL command for CSR, private key, and SAN in seconds. Runs locally in your browser with no data upload." />
+  <meta property="og:url" content="https://therealthoreg.github.io/openssl-csr-command-generator/" />
+  <meta property="og:image" content="https://therealthoreg.github.io/openssl-csr-command-generator/og-image.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="OpenSSL CSR Command Generator with sample command and SAN support" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="OpenSSL CSR Command Generator" />
+  <meta name="twitter:description" content="Build an OpenSSL CSR command with SAN instantly in your browser." />
+  <meta name="twitter:image" content="https://therealthoreg.github.io/openssl-csr-command-generator/og-image.svg" />
+  <meta name="twitter:image:alt" content="OpenSSL CSR Command Generator with sample command" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "OpenSSL CSR Command Generator",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "en-US",
+      "description": "Browser-based tool for creating an OpenSSL command for CSR, private key, and Subject Alternative Names (SAN).",
+      "url": "https://therealthoreg.github.io/openssl-csr-command-generator/"
+    }
+  </script>
   <style>
     :root {
       --bg: #0f172a;
@@ -33,6 +67,38 @@
     main {
       max-width: 1050px;
       margin: 0 auto;
+    }
+
+    .seo-block {
+      margin-top: 18px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .seo-block h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .seo-block h3 {
+      margin: 18px 0 8px;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .seo-block p,
+    .seo-block li {
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .seo-block ul,
+    .seo-block ol {
+      margin: 8px 0 0;
+      padding-left: 22px;
     }
 
     h1 {
@@ -178,77 +244,79 @@
 </head>
 <body>
   <main>
-    <h1>OpenSSL CSR Command Generator</h1>
-    <p class="intro">Erzeugt einen OpenSSL-Befehl für CSR + Private Key inklusive Subject Alternative Name.</p>
+    <header>
+      <h1>OpenSSL CSR Command Generator</h1>
+      <p class="intro">Build a complete OpenSSL command for CSR, private key, and Subject Alternative Name (SAN), right in your browser.</p>
+    </header>
 
     <section class="grid">
       <div class="card">
         <div class="field">
           <label for="fqdn">Common Name / FQDN</label>
           <input id="fqdn" value="" autocomplete="off" />
-          <div class="hint">Wird für CN und standardmäßig auch für DNS-SAN verwendet.</div>
+          <div class="hint">Used for CN and auto-used for DNS SAN by default.</div>
         </div>
 
         <div class="field">
-          <label for="org">Organisation</label>
+          <label for="org">Organization</label>
           <input id="org" value="" autocomplete="organization" />
         </div>
 
         <div class="field">
-          <label for="country">Land</label>
+          <label for="country">Country</label>
           <input id="country" value="" maxlength="2" autocomplete="country" />
-          <div class="hint">ISO-2-Code, z. B. DE.</div>
+          <div class="hint">Use a 2-letter country code, for example US.</div>
         </div>
 
         <div class="field">
-          <label for="state">Bundesland / State</label>
+          <label for="state">State</label>
           <input id="state" value="" />
         </div>
 
         <div class="field">
-          <label for="city">Ort / Locality</label>
+          <label for="city">City</label>
           <input id="city" value="" autocomplete="address-level2" />
         </div>
 
         <div class="field">
-          <label for="bits">RSA-Key-Länge</label>
+          <label for="bits">RSA Key Size</label>
           <select id="bits">
-            <option value="2048" selected>2048 Bit</option>
-            <option value="3072">3072 Bit</option>
-            <option value="4096">4096 Bit</option>
+            <option value="2048" selected>2048-bit</option>
+            <option value="3072">3072-bit</option>
+            <option value="4096">4096-bit</option>
           </select>
         </div>
       </div>
 
       <div class="card">
         <div class="field">
-          <label for="basename">Dateiname ohne Endung</label>
+          <label for="basename">Filename without extension</label>
           <input id="basename" value="" />
-          <div class="hint">Daraus werden <code>.key</code> und <code>.csr</code>.</div>
+          <div class="hint">This will produce <code>.key</code> and <code>.csr</code>.</div>
         </div>
 
         <div class="field">
           <label for="sans">Subject Alternative Names</label>
           <input id="sans" value="" />
-          <div class="hint">Mehrere DNS-Namen mit Komma trennen, z. B. example.com,www.example.com.</div>
+          <div class="hint">Separate multiple DNS names with commas, e.g. example.com,www.example.com.</div>
         </div>
 
         <label class="checkbox-row">
           <input id="syncSans" type="checkbox" checked />
-          SAN automatisch aus CN/FQDN übernehmen
+          Auto-fill SAN from CN/FQDN
         </label>
 
         <label class="checkbox-row">
           <input id="syncBase" type="checkbox" checked />
-          Dateiname automatisch aus CN/FQDN übernehmen
+          Auto-fill filename from CN/FQDN
         </label>
 
         <div id="warning" class="warning"></div>
 
         <div class="actions">
-          <button id="copyBtn" type="button">Command kopieren</button>
-          <button id="downloadBtn" type="button" class="secondary">Als .sh herunterladen</button>
-          <button id="resetBtn" type="button" class="secondary">Zurücksetzen</button>
+          <button id="copyBtn" type="button">Copy Command</button>
+          <button id="downloadBtn" type="button" class="secondary">Download as .sh</button>
+          <button id="resetBtn" type="button" class="secondary">Reset</button>
         </div>
 
         <div id="status" class="status"></div>
@@ -258,6 +326,30 @@
         <label for="output">OpenSSL Command</label>
         <pre id="output"></pre>
       </div>
+    </section>
+
+    <section class="seo-block" aria-labelledby="howto-heading">
+      <h2 id="howto-heading">How to use the CSR generator</h2>
+      <p>This tool creates a production-ready OpenSSL command for Certificate Signing Request (CSR), private key, and SAN entries. Everything stays local in your browser.</p>
+      <ol>
+        <li>Enter your Common Name (FQDN), for example example.com.</li>
+        <li>Add organization, country, state, and city for the certificate subject.</li>
+        <li>Add multiple SAN domains if needed, separated by commas.</li>
+        <li>Copy the generated OpenSSL command or download it as a shell script.</li>
+      </ol>
+    </section>
+
+    <section class="seo-block" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Common questions about OpenSSL CSR and SAN</h2>
+
+      <h3>Why is Subject Alternative Name important?</h3>
+      <p>Modern certificates validate domain names through SAN. The Common Name alone is no longer enough in many environments.</p>
+
+      <h3>Which RSA key length should I use?</h3>
+      <p>2048-bit is widely compatible and commonly used. For stricter security requirements, choose 3072-bit or 4096-bit.</p>
+
+      <h3>Is my data sent to a server?</h3>
+      <p>No. This is a static webpage and all processing happens locally in your browser.</p>
     </section>
   </main>
 
@@ -336,9 +428,9 @@
       const fqdn = els.fqdn.value.trim();
       const country = els.country.value.trim();
 
-      if (!fqdn) issues.push("Common Name / FQDN fehlt.");
-      if (!/^[A-Za-z]{2}$/.test(country)) issues.push("Land sollte ein zweistelliger ISO-Code sein, z. B. DE.");
-      if (getSanList().length === 0) issues.push("Mindestens ein Subject Alternative Name ist sinnvoll bzw. meist erforderlich.");
+      if (!fqdn) issues.push("Common Name / FQDN is required.");
+      if (!/^[A-Za-z]{2}$/.test(country)) issues.push("Country should be a two-letter ISO code, e.g. US.");
+      if (getSanList().length === 0) issues.push("At least one Subject Alternative Name is recommended and is often required.");
 
       if (issues.length) {
         warning.style.display = "block";
@@ -377,9 +469,9 @@
     document.getElementById("copyBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(output.textContent);
-        setStatus("Command wurde kopiert.");
+        setStatus("Command copied.");
       } catch {
-        setStatus("Kopieren fehlgeschlagen. Command manuell markieren.");
+        setStatus("Copy failed. Please select and copy the command manually.");
       }
     });
 
@@ -394,7 +486,7 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      setStatus("Shell-Script wurde heruntergeladen.");
+      setStatus("Shell script downloaded.");
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
@@ -404,7 +496,7 @@
       syncSans.checked = true;
       syncBase.checked = true;
       render();
-      setStatus("Werte wurden zurückgesetzt.");
+      setStatus("Values have been reset.");
     });
 
     render();
