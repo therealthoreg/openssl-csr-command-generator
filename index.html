@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenSSL CSR Command Generator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --accent: #38bdf8;
+      --border: #334155;
+      --danger: #fb7185;
+      --ok: #22c55e;
+      --input: #020617;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #020617, #111827);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px;
+    }
+
+    main {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 650;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--input);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .hint {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .warning {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      color: #fecdd3;
+      background: rgba(127, 29, 29, 0.25);
+      display: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #020617;
+      background: var(--accent);
+    }
+
+    button.secondary {
+      color: var(--text);
+      background: #1e293b;
+      border: 1px solid var(--border);
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 185px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .status {
+      color: var(--ok);
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .checkbox-row input {
+      width: auto;
+    }
+
+    @media (max-width: 780px) {
+      body {
+        padding: 18px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>OpenSSL CSR Command Generator</h1>
+    <p class="intro">Erzeugt einen OpenSSL-Befehl für CSR + Private Key inklusive Subject Alternative Name.</p>
+
+    <section class="grid">
+      <div class="card">
+        <div class="field">
+          <label for="fqdn">Common Name / FQDN</label>
+          <input id="fqdn" value="" autocomplete="off" />
+          <div class="hint">Wird für CN und standardmäßig auch für DNS-SAN verwendet.</div>
+        </div>
+
+        <div class="field">
+          <label for="org">Organisation</label>
+          <input id="org" value="" autocomplete="organization" />
+        </div>
+
+        <div class="field">
+          <label for="country">Land</label>
+          <input id="country" value="" maxlength="2" autocomplete="country" />
+          <div class="hint">ISO-2-Code, z. B. DE.</div>
+        </div>
+
+        <div class="field">
+          <label for="state">Bundesland / State</label>
+          <input id="state" value="" />
+        </div>
+
+        <div class="field">
+          <label for="city">Ort / Locality</label>
+          <input id="city" value="" autocomplete="address-level2" />
+        </div>
+
+        <div class="field">
+          <label for="bits">RSA-Key-Länge</label>
+          <select id="bits">
+            <option value="2048" selected>2048 Bit</option>
+            <option value="3072">3072 Bit</option>
+            <option value="4096">4096 Bit</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="basename">Dateiname ohne Endung</label>
+          <input id="basename" value="" />
+          <div class="hint">Daraus werden <code>.key</code> und <code>.csr</code>.</div>
+        </div>
+
+        <div class="field">
+          <label for="sans">Subject Alternative Names</label>
+          <input id="sans" value="" />
+          <div class="hint">Mehrere DNS-Namen mit Komma trennen, z. B. example.com,www.example.com.</div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="syncSans" type="checkbox" checked />
+          SAN automatisch aus CN/FQDN übernehmen
+        </label>
+
+        <label class="checkbox-row">
+          <input id="syncBase" type="checkbox" checked />
+          Dateiname automatisch aus CN/FQDN übernehmen
+        </label>
+
+        <div id="warning" class="warning"></div>
+
+        <div class="actions">
+          <button id="copyBtn" type="button">Command kopieren</button>
+          <button id="downloadBtn" type="button" class="secondary">Als .sh herunterladen</button>
+          <button id="resetBtn" type="button" class="secondary">Zurücksetzen</button>
+        </div>
+
+        <div id="status" class="status"></div>
+      </div>
+
+      <div class="card wide">
+        <label for="output">OpenSSL Command</label>
+        <pre id="output"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const defaults = {
+      fqdn: "",
+      org: "",
+      country: "",
+      state: "",
+      city: "",
+      bits: "2048",
+      basename: "",
+      sans: ""
+    };
+
+    const ids = ["fqdn", "org", "country", "state", "city", "bits", "basename", "sans"];
+    const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+    const output = document.getElementById("output");
+    const warning = document.getElementById("warning");
+    const statusEl = document.getElementById("status");
+    const syncSans = document.getElementById("syncSans");
+    const syncBase = document.getElementById("syncBase");
+
+    function shellEscapeSingleQuoted(value) {
+      return String(value).replace(/'/g, "'\"'\"'");
+    }
+
+    function escapeSubjectValue(value) {
+      return String(value)
+        .replace(/\\/g, "\\\\")
+        .replace(/\//g, "\\/")
+        .replace(/"/g, '\\"');
+    }
+
+    function sanitizeFileName(value) {
+      return String(value)
+        .trim()
+        .replace(/\s+/g, "_")
+        .replace(/[^\w.-]/g, "_");
+    }
+
+    function getSanList() {
+      return els.sans.value
+        .split(",")
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+
+    function buildCommand() {
+      const fqdn = els.fqdn.value.trim();
+      const org = els.org.value.trim();
+      const country = els.country.value.trim().toUpperCase();
+      const state = els.state.value.trim();
+      const city = els.city.value.trim();
+      const bits = els.bits.value;
+      const basename = sanitizeFileName(els.basename.value || fqdn || "domain");
+      const sanList = getSanList();
+
+      const subject = `/C=${escapeSubjectValue(country)}` +
+        `/ST=${escapeSubjectValue(state)}` +
+        `/L=${escapeSubjectValue(city)}` +
+        `/O=${escapeSubjectValue(org)}` +
+        `/CN=${escapeSubjectValue(fqdn)}`;
+
+      const san = sanList.map(name => `DNS:${name}`).join(",");
+
+      return `openssl req -new -newkey rsa:${bits} -nodes \\
+  -keyout ${basename}.key \\
+  -out ${basename}.csr \\
+  -subj "${subject}" \\
+  -addext "subjectAltName=${san}"`;
+    }
+
+    function validate() {
+      const issues = [];
+      const fqdn = els.fqdn.value.trim();
+      const country = els.country.value.trim();
+
+      if (!fqdn) issues.push("Common Name / FQDN fehlt.");
+      if (!/^[A-Za-z]{2}$/.test(country)) issues.push("Land sollte ein zweistelliger ISO-Code sein, z. B. DE.");
+      if (getSanList().length === 0) issues.push("Mindestens ein Subject Alternative Name ist sinnvoll bzw. meist erforderlich.");
+
+      if (issues.length) {
+        warning.style.display = "block";
+        warning.textContent = issues.join(" ");
+      } else {
+        warning.style.display = "none";
+        warning.textContent = "";
+      }
+    }
+
+    function render() {
+      if (syncSans.checked) {
+        els.sans.value = els.fqdn.value.trim();
+      }
+
+      if (syncBase.checked) {
+        els.basename.value = sanitizeFileName(els.fqdn.value.trim());
+      }
+
+      validate();
+      output.textContent = buildCommand();
+    }
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+      window.clearTimeout(setStatus.timer);
+      setStatus.timer = window.setTimeout(() => {
+        statusEl.textContent = "";
+      }, 2500);
+    }
+
+    ids.forEach(id => els[id].addEventListener("input", render));
+    syncSans.addEventListener("change", render);
+    syncBase.addEventListener("change", render);
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(output.textContent);
+        setStatus("Command wurde kopiert.");
+      } catch {
+        setStatus("Kopieren fehlgeschlagen. Command manuell markieren.");
+      }
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const content = "#!/usr/bin/env bash\nset -euo pipefail\n\n" + output.textContent + "\n";
+      const blob = new Blob([content], { type: "text/x-shellscript" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = sanitizeFileName(els.basename.value || "generate-csr") + ".sh";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setStatus("Shell-Script wurde heruntergeladen.");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      for (const [key, value] of Object.entries(defaults)) {
+        els[key].value = value;
+      }
+      syncSans.checked = true;
+      syncBase.checked = true;
+      render();
+      setStatus("Werte wurden zurückgesetzt.");
+    });
+
+    render();
+  </script>
+</body>
+</html>
